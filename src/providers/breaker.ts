@@ -38,10 +38,10 @@ export class CircuitBreakerProvider implements QobuzProvider {
     return this.guard(() => this.inner.search(query, quality, atmos));
   }
 
-  // Stream lookups are for a track the user picked, so they always go
-  // through (Monochrome's makes no network call at all).
+  // Stream lookups are guarded too: a source that repeatedly fails to
+  // resolve playback should be skipped while the racing provider tries others.
   getStream(trackId: string, quality: Quality, atmos: string): Promise<QobuzStream | null> {
-    return this.inner.getStream(trackId, quality, atmos);
+    return this.guard(() => this.inner.getStream(trackId, quality, atmos));
   }
 
   /** True while the source is being skipped. */

@@ -31,3 +31,27 @@ test('rejects encrypted or non-HTTPS streams', () => {
   assert.throws(() => streamResponse({ url: 'https://cdn.example/a.flac', encrypted: true }, 'LOSSLESS'));
   assert.throws(() => streamResponse({ url: 'http://cdn.example/a.flac' }, 'LOSSLESS'));
 });
+
+
+test('does not label a requested quality as the actual stream quality', () => {
+  const stream = streamResponse({ url: 'https://cdn.example/audio' }, 'LOSSLESS');
+  assert.equal(stream.quality, undefined);
+});
+
+
+test('signed IDs support bounded multi-provider candidate IDs', () => {
+  const upstreamId = `racing:v1:${'A'.repeat(1800)}`;
+  const track = normalizeTrack({ upstreamId, title: 'Song' });
+  assert.ok(track.id.length < 4096);
+  assert.equal(upstreamIdFromPublicId(track.id), upstreamId);
+});
+
+
+test('rejects explicitly lossy renditions when LOSSLESS is requested', () => {
+  assert.throws(() =>
+    streamResponse({ url: 'https://cdn.example/audio.mp3', format: 'mp3', quality: 'HIGH' }, 'LOSSLESS'),
+  );
+  assert.doesNotThrow(() =>
+    streamResponse({ url: 'https://cdn.example/audio.flac', format: 'flac', quality: 'LOSSLESS' }, 'LOSSLESS'),
+  );
+});

@@ -20,7 +20,7 @@ export class LastBabeProvider {
         return {
             url: body.url,
             format: stringValue(body.format),
-            quality: stringValue(body.quality) ?? quality,
+            quality: stringValue(body.quality),
             codec: stringValue(body.codec),
             container: stringValue(body.container),
             manifest: body.manifest === 'hls' || body.manifest === 'dash' ? body.manifest : 'none',

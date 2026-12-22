@@ -20,7 +20,7 @@ export class InstableProvider implements QobuzProvider {
     return {
       url: body.url,
       format: mimeFormat(body.mimeType),
-      quality: typeof body.quality === 'number' ? String(body.quality) : quality,
+      quality: typeof body.quality === 'number' ? String(body.quality) : undefined,
       manifest: 'none',
       encrypted: false,
     };
@@ -81,8 +81,6 @@ function toTrack(raw: RecordValue): QobuzTrack | null {
     album: album && typeof album.title === 'string' ? album.title : undefined,
     duration: typeof raw.duration === 'number' ? raw.duration : undefined,
     artworkURL: image && typeof image.large === 'string' ? image.large : undefined,
-    format: typeof raw.maximum_bit_depth === 'number' ? 'flac' : undefined,
-    audioQuality: typeof raw.maximum_bit_depth === 'number' ? 'LOSSLESS' : undefined,
   };
 }
 

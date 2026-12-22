@@ -14,7 +14,7 @@ export class MonochromeProvider {
             return null;
         return {
             url: new URL(`/track/${encodeURIComponent(trackId)}`, this.baseUrl()).toString(),
-            format: 'flac', quality: 'LOSSLESS', manifest: 'none', encrypted: false,
+            format: 'flac', manifest: 'none', encrypted: false,
         };
     }
     baseUrl() { return this.config.monochromeBaseUrl ?? 'https://tracks.monochrome.st'; }
@@ -65,7 +65,7 @@ function toTrack(raw) {
     return {
         upstreamId: String(id), title: title.trim(), artist: artists.join(', ') || undefined,
         artworkURL: typeof raw.artwork === 'string' ? raw.artwork : undefined,
-        duration, format: 'flac', audioQuality: 'LOSSLESS',
+        duration, format: 'flac',
     };
 }
 function isRecord(value) { return typeof value === 'object' && value !== null; }

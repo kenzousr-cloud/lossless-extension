@@ -30,14 +30,23 @@ test('a failing source is skipped after the threshold, then retried once after c
   assert.equal(calls, 6, 'closed again after a success');
 });
 
-test('404 does not trip the breaker and getStream always passes through', async () => {
-  let calls = 0;
+test('404 does not trip the breaker, but repeated stream failures do', async () => {
+  let now = 0;
+  let searchCalls = 0;
+  let streamCalls = 0;
   const inner: QobuzProvider = {
-    async search() { calls += 1; throw new UpstreamError(404, 'not found'); },
-    async getStream() { calls += 1; return { url: 'https://x' }; },
+    async search() { searchCalls += 1; throw new UpstreamError(404, 'not found'); },
+    async getStream() { streamCalls += 1; throw new UpstreamError(502, 'stream backend down', true); },
   };
-  const b = new CircuitBreakerProvider('x', inner, { threshold: 1, cooldownMs: 1000, maxCooldownMs: 1000 });
+  const b = new CircuitBreakerProvider('x', inner, {
+    threshold: 1, cooldownMs: 1000, maxCooldownMs: 1000, now: () => now,
+  });
   for (let i = 0; i < 5; i += 1) await assert.rejects(b.search('q', 'LOSSLESS', 'auto'));
-  assert.equal(calls, 5);
-  assert.ok(await b.getStream('1', 'LOSSLESS', 'auto'));
+  assert.equal(searchCalls, 5);
+  await assert.rejects(b.getStream('1', 'LOSSLESS', 'auto'));
+  await assert.rejects(b.getStream('1', 'LOSSLESS', 'auto'));
+  assert.equal(streamCalls, 1, 'stream source is skipped while its breaker is open');
+  now = 1001;
+  await assert.rejects(b.getStream('1', 'LOSSLESS', 'auto'));
+  assert.equal(streamCalls, 2, 'one trial request is allowed after cooldown');
 });

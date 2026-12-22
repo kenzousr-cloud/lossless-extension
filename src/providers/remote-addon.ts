@@ -19,7 +19,7 @@ export class RemoteAddonProvider implements QobuzProvider {
     if (!isRecord(body) || typeof body.url !== 'string' || !/^https:\/\//i.test(body.url)) return null;
     return {
       url: body.url, format: typeof body.format === 'string' ? body.format : undefined,
-      quality: typeof body.quality === 'string' ? body.quality : quality,
+      quality: typeof body.quality === 'string' ? body.quality : undefined,
       manifest: body.manifest === 'hls' || body.manifest === 'dash' ? body.manifest : 'none',
       encrypted: body.encrypted === true,
     };

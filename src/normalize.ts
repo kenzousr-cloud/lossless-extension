@@ -56,7 +56,7 @@ export function normalizeTrack(
 
 export function streamResponse(
   stream: QobuzStream,
-  requested: Quality,
+  _requested: Quality,
 ): QobuzStream {
   if (!/^https:\/\//i.test(stream.url) || stream.encrypted === true)
     throw new Error("stream is not an openable HTTPS rendition");
@@ -71,10 +71,22 @@ export function streamResponse(
   }
   if (stream.manifest && !["none", "hls", "dash"].includes(stream.manifest))
     throw new Error("unsupported manifest type");
+  if (_requested === "LOSSLESS") {
+    const format = (stream.format ?? stream.container ?? "").toLowerCase();
+    const codec = (stream.codec ?? "").toLowerCase();
+    const quality = (stream.quality ?? "").toLowerCase();
+    if (
+      /^(mp3|mpeg|aac|opus|ogg|wma)$/.test(format) ||
+      /\b(mp3|mpeg|aac|opus|vorbis|wma)\b/.test(codec) ||
+      /\b(high|low|lossy|mp3|aac|opus)\b/.test(quality)
+    ) {
+      throw new Error("upstream returned an explicitly lossy rendition");
+    }
+  }
   return {
     ...stream,
     format: stream.format?.toLowerCase(),
-    quality: stream.quality ?? requested,
+    quality: stream.quality,
   };
 }
 

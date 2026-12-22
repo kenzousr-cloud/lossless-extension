@@ -76,14 +76,12 @@ function toTrack(raw: JsonRecord): QobuzTrack | null {
   const performer = isRecord(raw.performer) ? raw.performer : undefined;
   const image = album && isRecord(album.image) ? album.image : undefined;
   const artworkURL = image && typeof image.large === 'string' ? image.large : undefined;
-  const maxBitDepth = typeof raw.maximum_bit_depth === 'number' ? raw.maximum_bit_depth : undefined;
   return {
     upstreamId: String(id), title: title.trim(),
     artist: performer && typeof performer.name === 'string' ? performer.name : undefined,
     album: album && typeof album.title === 'string' ? album.title : undefined,
     duration: typeof raw.duration === 'number' ? raw.duration : undefined,
-    artworkURL, format: maxBitDepth ? 'flac' : undefined,
-    audioQuality: maxBitDepth ? 'LOSSLESS' : undefined,
+    artworkURL,
   };
 }
 

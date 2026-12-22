@@ -17,7 +17,7 @@ export class MonochromeProvider implements QobuzProvider {
     if (!/^[A-Za-z0-9_-]+$/.test(trackId)) return null;
     return {
       url: new URL(`/track/${encodeURIComponent(trackId)}`, this.baseUrl()).toString(),
-      format: 'flac', quality: 'LOSSLESS', manifest: 'none', encrypted: false,
+      format: 'flac', manifest: 'none', encrypted: false,
     };
   }
 
@@ -56,7 +56,7 @@ function toTrack(raw: RecordValue): QobuzTrack | null {
   return {
     upstreamId: String(id), title: title.trim(), artist: artists.join(', ') || undefined,
     artworkURL: typeof raw.artwork === 'string' ? raw.artwork : undefined,
-    duration, format: 'flac', audioQuality: 'LOSSLESS',
+    duration, format: 'flac',
   };
 }
 

@@ -19,6 +19,9 @@ export function createProvider(config: Config): QobuzProvider {
       guarded(config, 'qobuzdl', new QobuzDlProvider(config)),
       guarded(config, 'lastbabe', new LastBabeProvider(config)),
       guarded(config, 'monochrome', new MonochromeProvider(config)),
+      guarded(config, 'deezer', new RemoteAddonProvider(config)),
+      guarded(config, 'eljohnzc', new RemoteAddonProvider(config, config.eljohnzcBaseUrl)),
+      guarded(config, 'instable', new InstableProvider(config)),
     );
   }
   if (config.provider === 'http') return new HttpQobuzProvider(config);

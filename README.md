@@ -8,7 +8,7 @@
 
 ## Overview
 
-Lossless Extension resolves lossless audio streams across multiple upstream providers in parallel, serving whichever responds first. It integrates directly into Echo Music to deliver FLAC and high-fidelity audio with automatic quality fallback.
+Lossless Extension searches its configured upstream providers in parallel, combines matching results, and retains their source IDs so playback can try another matching provider when a stream lookup fails. Codec and quality metadata are reported only when an upstream provides them; requesting LOSSLESS does not by itself verify that a returned file is lossless.
 
 > **Note:** This addon is community-maintained and relies on third-party upstream providers. As a result, streams may stop working at any time without notice, though active efforts will always be made to restore functionality.
 
